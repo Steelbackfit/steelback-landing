@@ -11,9 +11,9 @@
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="Steelback">
 <meta property="og:url" content="https://landing.steelbackfit.com/">
-<meta property="og:title" content="Tu cuerpo cambia cada semana. Tu plan también debería.">
-<meta property="og:description" content="Steelback te dice qué comer y cómo entrenar, mira cómo respondes y ajusta tu plan cada semana.">
-<meta property="og:image" content="https://landing.steelbackfit.com/img/compartir.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:title" content="Steelback, la app que sustituye a tu coach de nutrición">
+<meta property="og:description" content="Te dice qué comer y cómo entrenar, y ajusta tu plan cada semana. Apúntate y pruébala entre los primeros.">
+<meta property="og:image" content="https://landing.steelbackfit.com/img/tarjeta.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="Un levantador a punto de tirar de la barra. Tu cuerpo cambia cada semana. Tu plan también debería."><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Steelback te dice qué comer y cómo entrenar, mira cómo respondes y ajusta tu plan cada semana.">
 <link rel="preload" href="/fuentes/outfit-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,7 +30,7 @@ h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 30px;border:0;border-radius:99px;background:var(--blue);color:#fff;font-family:inherit;font-size:18px;font-weight:600;line-height:1;text-decoration:none;cursor:pointer;white-space:nowrap}
 .btn:hover{background:#2a72ff}
 :focus-visible{outline:3px solid #00d4ff;outline-offset:3px}
-.scene{position:relative}html.lenis,html.lenis body{height:auto}.step,.read,.pic>*,.ui .sc,.b .wrap>*,.pl,.pl img,.fh{will-change:transform,opacity}.phone,.pic{contain:layout paint}.phone{contain:layout}
+.scene{position:relative}html.lenis,html.lenis body{height:auto}.phone,.pic{contain:layout paint}.phone{contain:layout}
 .stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .lay{position:absolute;inset:0}
 .lay>.wrap{height:100%;display:flex;flex-direction:column;justify-content:center;padding-top:76px}
@@ -59,8 +59,8 @@ h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1}
 
 <main>
 <style>
-.o{height:190vh}.linea{position:absolute;left:0;right:0;bottom:calc(.347*max(51.67vw,100svh));height:4px;border-radius:9px;background:#5b97ff;box-shadow:0 0 26px 4px #0057ff;transform:scaleX(0);transform-origin:62% 50%}
-.x{height:1060vh;background:#031033}.x .stick{background:radial-gradient(80vw 90vh at 74% 48%,#0d3fb4,#062164 48%,#031033)}.x .prob i{background:#7ea6f5}.x .lead,.x .kcal span,.x .mov li span,.x .prob>p,.x .year span,.name{color:#c6d5f3}
+.o{height:140vh;height:140svh}.linea{position:absolute;left:0;right:0;bottom:calc(.347*max(51.67vw,100svh));height:4px;border-radius:9px;background:#5b97ff;box-shadow:0 0 26px 4px #0057ff;transform:scaleX(0);transform-origin:62% 50%}
+.x{height:640vh;height:640svh;background:#031033}.x .stick{background:radial-gradient(80vw 90vh at 74% 48%,#0d3fb4,#062164 48%,#031033)}.x .prob i{background:#7ea6f5}.x .lead,.x .kcal span,.x .mov li span,.x .prob>p,.x .year span,.name{color:#c6d5f3}
 #cv{position:absolute;inset:0;width:100%;height:100%}
 .foto{position:absolute;inset:0;will-change:opacity,transform;transform-origin:62% 65%}
 .foto img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:cover;object-position:0 100%;transform:translateX(9%)}
@@ -78,7 +78,7 @@ h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1}
 .prob>p{font-size:16px;color:var(--soft);margin-bottom:18px}
 .prob div{margin-bottom:22px}
 .prob b{display:flex;justify-content:space-between;gap:10px;font-weight:500;font-size:18px}
-.prob b span{font-variant-numeric:tabular-nums}
+@media(min-width:821px) and (max-width:1180px){.prob div:first-of-type b{font-size:18px}}.prob b span{white-space:nowrap;font-variant-numeric:tabular-nums}
 .prob u{display:block;height:6px;border-radius:9px;background:#ffffff1f;margin-top:8px;overflow:hidden}
 .prob i{display:block;height:100%;border-radius:9px;background:#4b5a78;transform-origin:0 0}
 .prob div:first-of-type b{font-size:24px;font-weight:600}.prob div:first-of-type i{background:#fff}
@@ -108,7 +108,7 @@ h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1}
 </div></section>
 <style>
 .q{background:var(--pale);color:var(--navy);position:relative}
-.q .say{height:230vh}
+.q .say{height:115vh;height:115svh}
 .q .say .wrap{height:100%;display:flex;align-items:center;padding-top:60px}
 .q .say h2{font-size:clamp(38px,min(6.4vw,11.5vh),108px);max-width:15ch;line-height:1.02}
 .q .say h2 span{opacity:.13}
@@ -139,7 +139,7 @@ h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1}
 </section>
 
 <style>
-.t{height:1140vh;background:var(--pale);color:var(--navy)}
+.t{height:640vh;height:640svh;background:var(--pale);color:var(--navy)}
 .t .stick{background:radial-gradient(46vw 60vh at 50% 56%,#c5d8ff,#eef2f8 75%)}
 .t .wrap{height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:center;padding-top:60px}
 .steps{position:relative;height:340px}
@@ -151,7 +151,7 @@ h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1}
 .scr{position:relative;width:100%;height:100%;border-radius:calc(var(--w)*.128);overflow:hidden;background:#060a16;color:#f2f6fc}
 .dev{position:absolute;left:0;top:0;width:393px;height:852px;transform-origin:0 0;font-size:16px;line-height:1.25}
 .ui{position:absolute;inset:0;overflow:hidden;background:#060a16;will-change:transform}
-.ui p,.ui h3,.ui h4,.ui h5,.ui h6{margin:0;letter-spacing:.01em;text-wrap:wrap}.ui .i{flex:none;display:block}
+.dev{contain:strict}.ui{contain:strict}.ui p,.ui h3,.ui h4,.ui h5,.ui h6{margin:0;letter-spacing:.01em;text-wrap:wrap}.ui .i{flex:none;display:block}
 .gl{position:absolute;inset:0 0 auto;height:330px;background:radial-gradient(260px 260px at 50% 0,#0a3aa8,#060a1600)}
 .gl.big{height:100%;background:radial-gradient(260px 330px at 0 32%,#0a3aa8cc,#060a1600),radial-gradient(330px 380px at 100% 60%,#0c44c4bb,#060a1600)}
 .sb{position:absolute;inset:22px 26px auto 52px;display:flex;justify-content:space-between;align-items:center;z-index:3;font-size:17px}
@@ -159,7 +159,7 @@ h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1}
 .nv.ct{inset:62px 0 auto;padding:0 16px;height:58px;border-bottom:1px solid #f0f4ff26;text-align:center}.nv small{display:block;font-size:13px;color:#a6bbe0;letter-spacing:0}
 .vp{position:absolute;inset:121px 0 0;overflow:hidden}
 .sc{position:absolute;left:0;right:0;top:78px;padding:0 16px;will-change:transform}
-.vp .sc{top:0;padding-top:22px}.vp.in0{inset:56px 0 0;-webkit-mask:linear-gradient(#0000,#000 18px);mask:linear-gradient(#0000,#000 18px)}
+.vp .sc{top:0;padding-top:22px}.vp.in0{inset:56px 0 0}
 .tb{position:absolute;inset:auto 0 0;height:116px;z-index:4;background:linear-gradient(#060a1600,#060a16 34%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:9px}
 .tb div{width:351px;height:50px;border-radius:99px;border:1px solid #f0f4ff26;background:#10152280;display:flex;align-items:center;justify-content:space-around;padding:0 3px;color:#8298c1;margin-bottom:26px;background:#0d1220}
 .tb span{width:72px;height:42px;border-radius:99px;display:grid;place-items:center}.tb .on{background:#f0f4ff33;color:#fff}
@@ -258,28 +258,28 @@ h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1}
 </div></section>
 
 <style>
-.f{height:420vh;background:#000}
-.pl{position:absolute;inset:0;overflow:hidden;isolation:isolate}
-.pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+.f{background:#000}.f .stick{position:static;height:auto;overflow:visible}
+.pl,.fh{position:sticky;top:0;height:100vh;height:100lvh}.pl{overflow:hidden;isolation:isolate}.fh,.pl{margin-bottom:38vh}.pl.z{margin-bottom:0}.f .stick::after{content:"";display:block;height:38vh}
+.pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pl::after{content:"";position:absolute;inset:0;background:linear-gradient(#000a,#0000 30%,#0000 45%,#000c 92%)}
 .pl.s img{object-position:62% 50%}.pl.h img{object-position:58% 50%}.pl.z img{object-position:50% 20%}
-.pl>.wrap{position:absolute;inset:auto 0 0;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 48px;padding-bottom:clamp(24px,5vh,56px)}
+.pl>.wrap{position:absolute;inset:auto 0 0;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 48px;padding-bottom:calc(clamp(24px,5vh,56px) + 100lvh - 100svh)}
 .pl h3{font-size:clamp(34px,5vw,80px);font-weight:600;letter-spacing:-.03em;line-height:1;max-width:12ch}
 .pl .day{font-size:clamp(17px,1.4vw,21px);margin-bottom:12px}
 .num{display:flex;gap:clamp(18px,2.6vw,42px);margin:0}
 .num div{line-height:1.15}
 .num dd{margin:0;font-size:clamp(24px,2.7vw,42px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .num dt{font-size:15px;color:#d5deef}
-.fh{position:absolute;inset:0;z-index:3;display:grid;place-content:center;text-align:center;background:var(--blue)}.fh .lead{color:#e3ecff}
+.fh{display:grid;place-content:center;text-align:center;background:var(--blue)}.fh .lead{color:#e3ecff}
 .fh h2{font-size:clamp(46px,min(9vw,17vh),150px);max-width:9ch;margin-inline:auto}
 .fh p{margin:26px auto 0;max-width:34ch}
 @media (max-width:820px) and (orientation:portrait),(max-width:540px){.pl.s img{object-position:50% 50%}.pl.h img{object-position:68% 50%}.pl.z img{object-position:38% 50%}}
 </style>
 <section class="scene f"><div class="stick">
+<div class="fh"><div class="wrap"><h2>Comer bien no es comer triste</h2><p class="lead">El mejor plan es el que sigues cumpliendo tres meses después. Por eso el tuyo sale de lo que te gusta.</p></div></div>
 <div class="pl s"><img src="img/salmon.webp" alt="Bol de salmón con arroz, aguacate y legumbres" loading="lazy"><div class="wrap"><div><p class="day">Martes, después de entrenar</p><h3>Bol de salmón</h3></div><dl class="num"><div><dd>635</dd><dt>kcal</dt></div><div><dd>38 g</dd><dt>proteína</dt></div><div><dd>62 g</dd><dt>hidratos</dt></div><div><dd>26 g</dd><dt>grasa</dt></div></dl></div></div>
 <div class="pl h"><img src="img/hamburguesa.webp" alt="Hamburguesa con queso, lechuga y tomate" loading="lazy"><div class="wrap"><div><p class="day">Viernes, en casa</p><h3>Hamburguesa</h3></div><dl class="num"><div><dd>612</dd><dt>kcal</dt></div><div><dd>50 g</dd><dt>proteína</dt></div><div><dd>49 g</dd><dt>hidratos</dt></div><div><dd>24 g</dd><dt>grasa</dt></div></dl></div></div>
 <div class="pl z"><img src="img/pizza.webp" alt="Porción de pizza con hilos de queso" loading="lazy"><div class="wrap"><div><p class="day">Sábado, con amigos</p><h3>Pizza. Sí, está en el plan.</h3></div><dl class="num"><div><dd>723</dd><dt>kcal</dt></div><div><dd>36 g</dd><dt>proteína</dt></div><div><dd>84 g</dd><dt>hidratos</dt></div><div><dd>27 g</dd><dt>grasa</dt></div></dl></div></div>
-<div class="fh"><div class="wrap"><h2>Comer bien no es comer triste</h2><p class="lead">El mejor plan es el que sigues cumpliendo tres meses después. Por eso el tuyo sale de lo que te gusta.</p></div></div>
 </div></section>
 
 <style>

@@ -27,21 +27,32 @@ if (!(self.gsap && self.ScrollTrigger)) document.body.classList.add('nojs');
 else {
 gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
 /* Desplazamiento con inercia para rueda y trackpad; en pantallas táctiles se deja el del sistema */
-const suave = !still && self.Lenis && matchMedia('(hover:hover) and (pointer:fine)').matches ? new Lenis({ lerp: .085, wheelMultiplier: .95, smoothWheel: true }) : null;
+const suave = !still && self.Lenis && matchMedia('(hover:hover) and (pointer:fine)').matches ? new Lenis({ lerp: .11, wheelMultiplier: .95, smoothWheel: true }) : null;
 if (suave) { suave.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => suave.raf(t * 1000)); gsap.ticker.lagSmoothing(0) }
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const d = $(a.getAttribute('href')); if (!d) return; e.preventDefault(); if (suave) suave.scrollTo(d, { immediate: true, force: true }); else d.scrollIntoView(); history.replaceState(null, '', a.getAttribute('href')); ScrollTrigger.update(); if (d.id === 'lista' && suave) $('#nombre').focus({ preventScroll: true }) }));
-const tl = (t, o = {}) => gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: t, start: 'top top', end: 'bottom bottom', scrub: still || suave ? true : .5, ...o } });
+/* Cada escena es una película en pausa. El desplazamiento solo elige el paso; la película avanza a ritmo constante hasta el final de ese paso. */
+const peli = () => gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+const escena = (sel, film, fin, ritmo) => { let k = -1, viaje; const n = fin.length;
+  const ir = i => { if (i === k) return; const atras = i < k; k = i; const a = film.time(), z = i < 0 ? 0 : fin[i], previo = i > 0 ? fin[i - 1] : 0; viaje?.kill();
+    if (still) return film.time(z);
+    viaje = gsap.timeline(); if (atras) return viaje.to(film, { time: z, duration: gsap.utils.clamp(.45, .9, (a - z) * .12), ease: 'sine.inOut' });
+    if (a < previo - .05) viaje.to(film, { time: previo, duration: gsap.utils.clamp(.2, .5, (previo - a) * .12), ease: 'sine.in' });
+    viaje.to(film, { time: z, duration: (z - Math.max(a, previo)) * ritmo, ease: 'none' }) };
+  ScrollTrigger.create({ trigger: sel, start: 'top 45%', onEnter: () => ir(Math.max(k, 0)), onLeaveBack: () => ir(-1) });
+  ScrollTrigger.create({ trigger: sel, start: 'top top', end: 'bottom bottom', onUpdate: t => ir(Math.min(n - 1, Math.floor(t.progress * n))) }) };
 const inn = { autoAlpha: 1, y: 0, duration: .65, ease: 'power2.out' }, out = { autoAlpha: 0, y: still ? 0 : -30, duration: .5 }, hid = { autoAlpha: 0, y: still ? 0 : 44 }, io = 'power2.inOut';
 
 /* Cabecera según el fondo */
 const top_ = $('.top'), zonas = [['.q', 'ink'], ['.t', 'ink'], ['.x', 'flat'], ['.f', 'flat white'], ['.e', 'flat white']].map(([s, c]) => [$(s), c]);
-const cab = () => { let c = ''; for (const [e, k] of zonas) { const r = e.getBoundingClientRect(); if (r.top <= 50 && r.bottom > 50 && !(e.matches('.f') && r.top < -innerHeight * .85)) c = k } const n = 'top ' + c; if (top_.className !== n) top_.className = n };
+const cab = () => { let c = ''; for (const [e, k] of zonas) { const r = e.getBoundingClientRect(); if (r.top <= 50 && r.bottom > 50 && !(e.matches('.f') && r.top < 50 - innerHeight)) c = k } const n = 'top ' + c; if (top_.className !== n) top_.className = n };
 addEventListener('scroll', cab, { passive: true }); addEventListener('resize', cab); cab();
 
 /* 0. Portada y qué es */
-tl('.o').to('.linea', { scaleX: 1, duration: .5 }, 0).to('.hero .wrap>*', { ...{ autoAlpha: 0, y: still ? 0 : -36, duration: .35 }, stagger: .05 }, .1).to('.foto', { scale: still ? 1 : 1.12, opacity: .35, duration: 1 }, .1);
-const say = $('#say'); say.innerHTML = say.textContent.split(' ').map(w => `<span>${w}</span>`).join(' '); tl('.say', { start: 'top 45%' }).to('#say span', { opacity: 1, stagger: .3, duration: .6 }).to({}, { duration: 1.6 });
-gsap.fromTo('#sube', { strokeDashoffset: 100 }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '.tile.c', start: 'top 75%', end: 'top 25%', scrub: true } });
+const po = peli().to('.hero .wrap>*', { autoAlpha: 0, y: still ? 0 : -30, duration: .5, stagger: .05, ease: 'power2.in' }, 0).to('.linea', { scaleX: 1, duration: .9, ease: 'power3.inOut' }, .15).to('.foto', { scale: still ? 1 : 1.07, opacity: .4, duration: 1.1, ease: 'power2.inOut' }, 0);
+ScrollTrigger.create({ trigger: '.o', start: 'top -7%', onEnter: () => still ? po.progress(1) : po.timeScale(1).play(), onLeaveBack: () => still ? po.progress(0) : po.timeScale(1.6).reverse() });
+const say = $('#say'); say.innerHTML = say.textContent.split(' ').map(w => `<span>${w}</span>`).join(' ');
+gsap.to('#say span', { opacity: 1, stagger: still ? 0 : .07, duration: still ? .01 : .5, ease: 'power1.out', scrollTrigger: { trigger: '.say', start: 'top 42%', toggleActions: 'play none none reverse' } });
+gsap.fromTo('#sube', { strokeDashoffset: 100 }, { strokeDashoffset: 0, duration: 1.3, ease: 'power2.inOut', scrollTrigger: { trigger: '.tile.c', start: 'top 65%' } });
 
 /* 2. La app, pantalla a pantalla */
 const st = $$('.step'), ui = $$('.ui'), rd = $$('.read'), pc = $$('.pic>*'), ds = $$('.ds'), li = $$('.wo li'), nb = $$('.kb i'), N = { kc: 1600, a: 62, b: 92, c: 20, kg: 78.3, cm: 84, s: 0, f: 0 }, nm = ['Pollo al horno con arroz', 'Salmón con arroz'], Q = $$('.ui')[1].querySelector('.cm');
@@ -49,7 +60,7 @@ const pick = i => { ds.forEach((o, j) => o.classList.toggle('sel', i === j)); $(
 const campo = (id, on, t) => { const e = $(id); e.classList.toggle('v', on); e.textContent = t };
 const kc = () => { $('#kc').textContent = Math.round(N.kc); $('#m0').textContent = Math.round(N.a); $('#m1').textContent = Math.round(N.b); $('#m2').textContent = Math.round(N.c) };
 gsap.set(st.slice(1), hid); gsap.set(ui.slice(1), { xPercent: still ? 0 : 100, autoAlpha: 0 }); gsap.set(rd.slice(1), hid); gsap.set(pc.slice(1), { autoAlpha: 0, scale: 1.1 }); gsap.set('#ps', { scaleX: 0 }); gsap.set(nb, { scaleX: i => [62 / 180, 92 / 280, 20 / 62][i] });
-const L = tl('.t'), at = (a, c, t) => L.to({}, { duration: .01, onStart: a, onReverseComplete: c }, t), pic = (i, t) => L.to(pc[i], { autoAlpha: 1, scale: 1, duration: .45 }, t);
+const L = peli(), at = (a, c, t) => L.to({}, { duration: .01, onStart: a, onReverseComplete: c }, t), pic = (i, t) => L.to(pc[i], { autoAlpha: 1, scale: 1, duration: .45 }, t);
 const go = (a, t) => L.to(st[a], out, t).to(st[a + 1], inn, t + .4).to(rd[a], out, t).to(rd[a + 1], inn, t + .5).to(ui[a], { xPercent: still ? 0 : -100, autoAlpha: still ? 0 : 1, duration: 1.05, ease: 'sine.inOut' }, t).to(ui[a + 1], { xPercent: 0, autoAlpha: 1, duration: 1.05, ease: 'sine.inOut' }, t);
 const baja = (i, y, d, t) => L.to(ui[i].querySelector('.sc'), { y, duration: d, ease: 'power1.inOut' }, t), pulsa = (s, t) => L.to(s, { scale: .94, duration: .15, yoyo: true, repeat: 1 }, t);
 /* Inicio */
@@ -73,11 +84,12 @@ gsap.set('.ln1p circle,.ln2p circle,.ln3p circle', { scale: 0, transformOrigin: 
 toca(pest(3, 3), 20.05); go(3, 20.4); pic(5, 20.5); 
 L.to(N, { f: 8, duration: .9, onUpdate() { $('#fz').textContent = Math.round(N.f) } }, 21).to('.ln1', { strokeDashoffset: 0, duration: 1.1 }, 21.3).to('.ln1p circle', { scale: 1, stagger: .22, duration: .15 }, 21.3).to('.ar1', { opacity: 1, duration: .6 }, 22);
 L.to('#ps5', { y: () => -($('#evo').offsetTop + 4), duration: 1.5, ease: 'power1.inOut' }, 22.8).to('.ln2,.ln3', { strokeDashoffset: 0, duration: 1.2 }, 24).to('.ln2p circle', { scale: 1, stagger: .15, duration: .15 }, 24).to('.ln3p circle', { scale: 1, stagger: .15, duration: .15 }, 24).to('.ar2', { opacity: 1, duration: .6 }, 24.7).to('#ps5', { y: () => -Math.max(0, $('#ps5').offsetHeight - 731 + 122), duration: .8, ease: 'power1.inOut' }, 25.4).to({}, { duration: .9 });
+escena('.t', L, [2.95, 8.6, 13.15, 20, L.duration()], .62);
 
 /* 1. HAPO */
 const E = Hapo($('#cv'), still), S = E.S, b = $$('.b'), tx = i => b[i].querySelectorAll('.wrap>*'), P = $$('.prob div'), pr = { v: 0 }, pv = [72, 18, 10], K = { v: 2900, c: 369 }, Y = { v: 0 };
 b.forEach((_, i) => gsap.set(tx(i), hid)); gsap.set(E.names, { autoAlpha: 0 }); gsap.set('.prob', hid); gsap.set('.prob i', { scaleX: 0 }); gsap.set('.dec>*', hid); gsap.set('#yr', { autoAlpha: 0 });
-const x = tl('.x', { start: 'top 30%' }), show = (i, t) => x.to(tx(i), { ...inn, stagger: .12 }, t), hide = (i, t) => x.to(tx(i), { ...out, stagger: .04 }, t);
+const x = peli(), show = (i, t) => x.to(tx(i), { ...inn, stagger: .12 }, t), hide = (i, t) => x.to(tx(i), { ...out, stagger: .04 }, t);
 const why = $('#why'); why.innerHTML = why.textContent.split(' ').map(w => `<span>${w}</span>`).join(' '); gsap.set('#why span', { opacity: .12 });
 x.to(S, { live: 1, pulse: 1, duration: .5 }, 0);
 /* Las letras se deshacen en pesajes */
@@ -92,13 +104,12 @@ x.to(S, { move: 1, duration: .9, ease: io }, 10.4); show(3, 10.8); x.to('.dec>*'
 hide(3, 14.6); x.to('.dec>*', { ...out, stagger: .04 }, 14.6).to(S, { gone: 1, duration: .4 }, 14.6);
 /* Un año de revisiones */
 show(4, 15.1); x.to(S, { ring: 1, duration: .5 }, 15.1).to('#yr', { autoAlpha: 1, duration: .4 }, 15.2).to(S, { yr: 1, duration: 2.6 }, 15.3).to(Y, { v: 52, duration: 2.6, onUpdate() { $('#yn').textContent = Math.round(Y.v) } }, 15.3).to({}, { duration: .9 });
+escena('.x', x, [1.45, 5.85, 10.1, 14.55, x.duration()], .68);
 let on = true; new IntersectionObserver(e => on = e[0].isIntersecting).observe($('#xs')); gsap.ticker.add(t => { if (on) E.draw(t) });
 
-/* 2. Comida */
-const pl = $$('.pl'), f = tl('.f'), up = still ? { autoAlpha: 0 } : { yPercent: -100 };
-f.to('.fh', { ...up, duration: 1, ease: 'power1.inOut' }, .5); if (!still) f.fromTo('.pl.s img', { scale: 1.25 }, { scale: 1, duration: 1.6 }, .4);
-[1, 2].forEach(i => { const t = 1 + i * 1.3; if (still) { gsap.set(pl[i], { autoAlpha: 0 }); f.to(pl[i], { autoAlpha: 1, duration: .5 }, t) } else f.fromTo(pl[i], { yPercent: 100 }, { yPercent: 0, duration: 1, ease: 'power1.inOut' }, t).fromTo(pl[i].querySelector('img'), { yPercent: -45, scale: 1.18 }, { yPercent: 0, scale: 1, duration: 1, ease: 'power1.inOut' }, t) }); f.to({}, { duration: .7 });
-
 document.fonts?.ready.then(() => ScrollTrigger.refresh());
+/* Las fotos se descodifican antes de que toque verlas, para que no den un tirón al aparecer */
+const listas = async () => { for (const i of $$('main img')) { i.loading = 'eager'; try { await i.decode() } catch {} } };
+const luego = () => (self.requestIdleCallback || setTimeout)(listas); document.readyState === 'complete' ? luego() : addEventListener('load', luego, { once: true });
 }
 }
