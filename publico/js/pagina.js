@@ -29,18 +29,21 @@ gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: t
 /* Desplazamiento con inercia para rueda y trackpad; en pantallas táctiles se deja el del sistema */
 const suave = !still && self.Lenis && matchMedia('(hover:hover) and (pointer:fine)').matches ? new Lenis({ lerp: .11, wheelMultiplier: .95, smoothWheel: true }) : null;
 if (suave) { suave.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => suave.raf(t * 1000)); gsap.ticker.lagSmoothing(0) }
-document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const d = $(a.getAttribute('href')); if (!d) return; e.preventDefault(); if (suave) suave.scrollTo(d, { immediate: true, force: true }); else d.scrollIntoView(); history.replaceState(null, '', a.getAttribute('href')); ScrollTrigger.update(); if (d.id === 'lista' && suave) $('#nombre').focus({ preventScroll: true }) }));
-/* Cada escena es una película atada al desplazamiento. Un muelle sin rebote la lleva hasta donde marca el dedo o la rueda:
-   arranca y frena suave, no hereda los saltos del desplazamiento y tiene un tope de velocidad en los gestos bruscos. */
-const pelis = [];
-const peli = (sel, start = 'top top', end = 'bottom bottom') => { const f = gsap.timeline({ paused: true, defaults: { ease: 'none' } }), m = { f, x: 0, v: 0, meta: 0, el: $(sel), nuevo: true }; pelis.push(m); ScrollTrigger.create({ trigger: sel, start, end, onUpdate: s => m.meta = s.progress, onRefresh: s => m.meta = s.progress }); return f };
-/* Los cambios de pantalla reciben más recorrido que el resto: [inicio, fin, velocidad] */
-const calma = (f, tramos) => { const m = pelis.find(m => m.f === f), d = f.duration(), pts = [[0, 0]]; let t = 0, w = 0; for (const [a, b, v] of [...tramos, [d, d, 1]]) { w += a - t; pts.push([w, a]); w += (b - a) / v; pts.push([w, b]); t = b } m.mapa = p => { const u = p * w; let i = 1; while (i < pts.length - 1 && pts[i][0] < u) i++; const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return x1 > x0 ? y0 + (y1 - y0) * Math.min(1, (u - x0) / (x1 - x0)) : y1 } };
-const T = suave ? .14 : .2; let antes = 0;
-const muelle = t => { const dt = Math.min(.05, Math.max(.001, t - antes)); antes = t; for (const m of pelis) { const d = m.f.duration(), meta = m.mapa ? m.mapa(m.meta) : m.meta * d; if (Math.abs(meta - m.x) < .0004 && Math.abs(m.v) < .002) { if (m.x !== meta) m.f.time(m.x = meta); m.v = 0; continue }
-    const r = m.el.getBoundingClientRect(); if (still || m.nuevo || r.bottom < -innerHeight || r.top > innerHeight * 2) { m.x = meta; m.v = 0; m.nuevo = false; m.f.time(meta); continue }
-    if (Math.abs(meta - m.x) > 9) { m.x = meta - Math.sign(meta - m.x) * 2.5; m.v = 0 }
-    const w = 2 / T, k = w * dt, e = 1 / (1 + k + .48 * k * k + .235 * k * k * k), tope = 11 * T, c = gsap.utils.clamp(-tope, tope, m.x - meta), q = (m.v + w * c) * dt; m.v = (m.v - w * q) * e; m.x = gsap.utils.clamp(0, d, m.x - c + (c + q) * e); m.f.time(m.x) } };
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const d = $(a.getAttribute('href')); if (!d) return; e.preventDefault(); if (suave) suave.scrollTo(d, { immediate: true, force: true }); else d.scrollIntoView(); history.replaceState(null, '', a.getAttribute('href')); ScrollTrigger.update(); pelis.forEach(m => m.nuevo = true); if (d.id === 'lista' && suave) $('#nombre').focus({ preventScroll: true }) }));
+/* Cada escena es una película atada al desplazamiento.
+   1. Reparto: el recorrido se reparte según lo que se mueve en pantalla, no según el tiempo de la película. Así el mismo gesto
+      produce siempre el mismo movimiento visible y no hay arranques y frenazos entre un cambio de pantalla y el siguiente.
+   2. Seguimiento: un muelle sin rebote sigue al dedo o la rueda, con un tope de velocidad visible en los gestos bruscos.
+      Nunca salta: si va por detrás, alcanza su sitio moviéndose. */
+const pelis = [], PASO = .05;
+const peli = (sel, start = 'top top', end = 'bottom bottom') => { const f = gsap.timeline({ paused: true, defaults: { ease: 'none' } }), m = { f, x: 0, v: 0, meta: 0, el: $(sel), nuevo: true, tope: 9, tabla: null, total: 0 }; pelis.push(m); ScrollTrigger.create({ trigger: sel, start, end, onUpdate: s => m.meta = s.progress, onRefresh: s => m.meta = s.progress }); return f };
+/* peso(i): cuánto se ve moverse en el tramo i. tope: máximo por segundo, en esas mismas unidades */
+const repartir = (f, peso, tope) => { const m = pelis.find(m => m.f === f), n = Math.ceil(f.duration() / PASO), w = Array.from({ length: n }, (_, i) => peso(i)), t = [0]; const antes = m.total ? m.x / m.total : null; for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -2; k <= 2; k++) if (w[i + k] !== undefined) { s += w[i + k]; c++ } t.push(t[i] + s / c * PASO) } m.tabla = t; m.total = t[n]; m.tope = tope; m.v = 0; if (antes !== null) m.x = antes * m.total; else m.nuevo = true };
+const lugar = (m, s) => { const t = m.tabla; if (!t) return s; let a = 0, b = t.length - 1; while (b - a > 1) { const c = (a + b) >> 1; t[c] <= s ? a = c : b = c } return Math.min(m.f.duration(), (a + (s - t[a]) / (t[b] - t[a] || 1)) * PASO) };
+const T = suave ? .15 : .19; let antes = 0;
+const muelle = t => { const dt = Math.min(.034, Math.max(.001, t - antes)); antes = t; for (const m of pelis) { const total = m.tabla ? m.total : m.f.duration(), meta = m.meta * total, fino = total * 2e-5; if (Math.abs(meta - m.x) < fino && Math.abs(m.v) < fino * 40) { if (m.x !== meta) m.f.time(lugar(m, m.x = meta)); m.v = 0; continue }
+    const r = m.el.getBoundingClientRect(); if (still || m.nuevo || r.bottom < 0 || r.top > innerHeight) { m.x = meta; m.v = 0; m.nuevo = false; m.f.time(lugar(m, meta)); continue }
+    const w = 2 / T, k = w * dt, e = 1 / (1 + k + .48 * k * k + .235 * k * k * k), max = (m.tope + .5 * Math.abs(m.x - meta)) * T, c = gsap.utils.clamp(-max, max, m.x - meta), q = (m.v + w * c) * dt; m.v = (m.v - w * q) * e; m.x = gsap.utils.clamp(0, total, m.x - c + (c + q) * e); m.f.time(lugar(m, m.x)) } };
 gsap.ticker.add(muelle);
 const inn = { autoAlpha: 1, y: 0, duration: .65, ease: 'power2.out' }, out = { autoAlpha: 0, y: still ? 0 : -30, duration: .5 }, hid = { autoAlpha: 0, y: still ? 0 : 44 }, io = 'power2.inOut';
 
@@ -85,7 +88,6 @@ gsap.set('.ln1p circle,.ln2p circle,.ln3p circle', { scale: 0, transformOrigin: 
 toca(pest(3, 3), 20.05); go(3, 20.4); pic(5, 20.5); 
 L.to(N, { f: 8, duration: .9, onUpdate() { $('#fz').textContent = Math.round(N.f) } }, 21).to('.ln1', { strokeDashoffset: 0, duration: 1.1 }, 21.3).to('.ln1p circle', { scale: 1, stagger: .22, duration: .15 }, 21.3).to('.ar1', { opacity: 1, duration: .6 }, 22);
 L.to('#ps5', { y: () => -($('#evo').offsetTop + 4), duration: 1.5, ease: 'power1.inOut' }, 22.8).to('.ln2,.ln3', { strokeDashoffset: 0, duration: 1.2 }, 24).to('.ln2p circle', { scale: 1, stagger: .15, duration: .15 }, 24).to('.ln3p circle', { scale: 1, stagger: .15, duration: .15 }, 24).to('.ar2', { opacity: 1, duration: .6 }, 24.7).to('#ps5', { y: () => -Math.max(0, $('#ps5').offsetHeight - 731 + 122), duration: .8, ease: 'power1.inOut' }, 25.4).to({}, { duration: .9 });
-calma(L, [[3.3, 4.6, .55], [8.9, 10.2, .55], [13.1, 14.4, .55], [20.3, 21.6, .55]]);
 
 /* 1. HAPO */
 const E = Hapo($('#cv'), still), S = E.S, b = $$('.b'), tx = i => b[i].querySelectorAll('.wrap>*'), P = $$('.prob div'), pr = { v: 0 }, pv = [72, 18, 10], K = { v: 2900, c: 369 }, Y = { v: 0 };
@@ -105,10 +107,14 @@ x.to(S, { move: 1, duration: .9, ease: io }, 10.4); show(3, 10.8); x.to('.dec>*'
 hide(3, 14.6); x.to('.dec>*', { ...out, stagger: .04 }, 14.6).to(S, { gone: 1, duration: .4 }, 14.6);
 /* Un año de revisiones */
 show(4, 15.1); x.to(S, { ring: 1, duration: .5 }, 15.1).to('#yr', { autoAlpha: 1, duration: .4 }, 15.2).to(S, { yr: 1, duration: 2.6 }, 15.3).to(Y, { v: 52, duration: 2.6, onUpdate() { $('#yn').textContent = Math.round(Y.v) } }, 15.3).to({}, { duration: .9 });
-calma(x, [[1.6, 3.4, .75], [5.9, 7.3, .75], [10.2, 11.4, .75]]);
 let on = true; new IntersectionObserver(e => on = e[0].isIntersecting).observe($('#xs')); gsap.ticker.add(t => { if (on) E.draw(t) });
 
-document.fonts?.ready.then(() => ScrollTrigger.refresh());
+/* Con la tipografía ya cargada se recorre la película una vez, fuera de la vista, y se mide cuánto se mueve cada pantalla en cada tramo */
+const medir = () => { const n = Math.ceil(L.duration() / PASO), en = L.time(), sc = ui.map(u => u.querySelector('.sc')), foto = () => [...ui.map(u => still ? 0 : gsap.getProperty(u, 'xPercent') * 3.93), ...sc.map(e => +gsap.getProperty(e, 'y'))], pos = []; for (let i = 0; i <= n; i++) { L.time(Math.min(L.duration(), i * PASO)); pos.push(foto()) } L.time(0); L.time(en);
+  repartir(L, i => 170 + Math.max(...pos[i].map((v, k) => Math.abs(pos[i + 1][k] - v))) / PASO, 1450);
+  const lentos = [[1.6, 3.4], [6, 7.3], [10.2, 11.5], [14.6, 15.4]]; repartir(x, i => lentos.some(([a, b]) => i * PASO >= a && i * PASO < b) ? 1.5 : 1, 6.5);
+  if (!on) { const y = x.time(); for (let t = 0; t < x.duration(); t += .4) { x.time(t); E.draw(t) } x.time(y) } };
+document.fonts?.ready.then(() => { ScrollTrigger.refresh(); (self.requestIdleCallback || setTimeout)(medir) });
 /* Las fotos se descodifican antes de que toque verlas, para que no den un tirón al aparecer */
 const listas = async () => { for (const i of $$('main img')) { i.loading = 'eager'; try { await i.decode() } catch {} } };
 const luego = () => (self.requestIdleCallback || setTimeout)(listas); document.readyState === 'complete' ? luego() : addEventListener('load', luego, { once: true });
