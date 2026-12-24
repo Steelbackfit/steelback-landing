@@ -27,7 +27,7 @@ if (!(self.gsap && self.ScrollTrigger)) document.body.classList.add('nojs');
 else {
 gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
 /* Desplazamiento con inercia para rueda y trackpad; en pantallas táctiles se deja el del sistema */
-const suave = !still && self.Lenis && matchMedia('(hover:hover) and (pointer:fine)').matches ? new Lenis({ lerp: .11, wheelMultiplier: .95, smoothWheel: true }) : null;
+const suave = !still && self.Lenis && matchMedia('(hover:hover) and (pointer:fine)').matches ? new Lenis({ lerp: .1, wheelMultiplier: .9, smoothWheel: true }) : null;
 if (suave) { suave.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => suave.raf(t * 1000)); gsap.ticker.lagSmoothing(0) }
 document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const d = $(a.getAttribute('href')); if (!d) return; e.preventDefault(); if (suave) suave.scrollTo(d, { immediate: true, force: true }); else d.scrollIntoView(); history.replaceState(null, '', a.getAttribute('href')); ScrollTrigger.update(); pelis.forEach(m => m.nuevo = true); if (d.id === 'lista' && suave) $('#nombre').focus({ preventScroll: true }) }));
 /* Cada escena es una película atada al desplazamiento.
@@ -63,7 +63,7 @@ const st = $$('.step'), ui = $$('.ui'), rd = $$('.read'), pc = $$('.pic>*'), ds 
 const pick = i => { ds.forEach((o, j) => o.classList.toggle('sel', i === j)); $('#dish').textContent = nm[i] };
 const campo = (id, on, t) => { const e = $(id); e.classList.toggle('v', on); e.textContent = t };
 const kc = () => { $('#kc').textContent = Math.round(N.kc); $('#m0').textContent = Math.round(N.a); $('#m1').textContent = Math.round(N.b); $('#m2').textContent = Math.round(N.c) };
-gsap.set(st.slice(1), hid); gsap.set(ui.slice(1), { xPercent: still ? 0 : 100, autoAlpha: 0 }); gsap.set(rd.slice(1), hid); gsap.set(pc.slice(1), { autoAlpha: 0, scale: 1.1 }); gsap.set('#ps', { scaleX: 0 }); gsap.set(nb, { scaleX: i => [62 / 180, 92 / 280, 20 / 62][i] });
+gsap.set(st.slice(1), hid); /* Las pantallas esperan ya dibujadas justo al lado, para que no se pinten al entrar */ gsap.set(ui.slice(1), { xPercent: still ? 0 : 100, autoAlpha: still ? 0 : 1 }); gsap.set(rd.slice(1), hid); gsap.set(pc.slice(1), { autoAlpha: 0, scale: 1.1 }); gsap.set('#ps', { scaleX: 0 }); gsap.set(nb, { scaleX: i => [62 / 180, 92 / 280, 20 / 62][i] });
 const L = peli('.t'), at = (a, c, t) => L.to({}, { duration: .01, onStart: a, onReverseComplete: c }, t), pic = (i, t) => L.to(pc[i], { autoAlpha: 1, scale: 1, duration: .45 }, t);
 const go = (a, t) => L.to(st[a], out, t).to(st[a + 1], inn, t + .4).to(rd[a], out, t).to(rd[a + 1], inn, t + .5).to(ui[a], { xPercent: still ? 0 : -100, autoAlpha: still ? 0 : 1, duration: 1.05, ease: 'sine.inOut' }, t).to(ui[a + 1], { xPercent: 0, autoAlpha: 1, duration: 1.05, ease: 'sine.inOut' }, t);
 const baja = (i, y, d, t) => L.to(ui[i].querySelector('.sc'), { y, duration: d, ease: 'sine.inOut' }, t), pulsa = (s, t) => L.to(s, { scale: .94, duration: .15, yoyo: true, repeat: 1 }, t);
