@@ -26,8 +26,12 @@ const dev = $('#dev'), fit = () => dev.style.transform = `scale(${dev.parentNode
 if (!(self.gsap && self.ScrollTrigger)) document.body.classList.add('nojs');
 else {
 gsap.registerPlugin(ScrollTrigger); ScrollTrigger.config({ ignoreMobileResize: true });
-const tl = (t, o = {}) => gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: t, start: 'top top', end: 'bottom bottom', scrub: still ? true : .35, ...o } });
-const inn = { autoAlpha: 1, y: 0, duration: .5, ease: 'power2.out' }, out = { autoAlpha: 0, y: still ? 0 : -36, duration: .4 }, hid = { autoAlpha: 0, y: still ? 0 : 44 }, io = 'power2.inOut';
+/* Desplazamiento con inercia para rueda y trackpad; en pantallas táctiles se deja el del sistema */
+const suave = !still && self.Lenis && matchMedia('(hover:hover) and (pointer:fine)').matches ? new Lenis({ lerp: .085, wheelMultiplier: .95, smoothWheel: true }) : null;
+if (suave) { suave.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => suave.raf(t * 1000)); gsap.ticker.lagSmoothing(0) }
+document.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', e => { const d = $(a.getAttribute('href')); if (!d) return; e.preventDefault(); if (suave) suave.scrollTo(d, { immediate: true, force: true }); else d.scrollIntoView(); history.replaceState(null, '', a.getAttribute('href')); ScrollTrigger.update(); if (d.id === 'lista' && suave) $('#nombre').focus({ preventScroll: true }) }));
+const tl = (t, o = {}) => gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: t, start: 'top top', end: 'bottom bottom', scrub: still || suave ? true : .5, ...o } });
+const inn = { autoAlpha: 1, y: 0, duration: .65, ease: 'power2.out' }, out = { autoAlpha: 0, y: still ? 0 : -30, duration: .5 }, hid = { autoAlpha: 0, y: still ? 0 : 44 }, io = 'power2.inOut';
 
 /* Cabecera según el fondo */
 const top_ = $('.top'), zonas = [['.q', 'ink'], ['.t', 'ink'], ['.x', 'flat'], ['.f', 'flat white'], ['.e', 'flat white']].map(([s, c]) => [$(s), c]);
@@ -46,7 +50,7 @@ const campo = (id, on, t) => { const e = $(id); e.classList.toggle('v', on); e.t
 const kc = () => { $('#kc').textContent = Math.round(N.kc); $('#m0').textContent = Math.round(N.a); $('#m1').textContent = Math.round(N.b); $('#m2').textContent = Math.round(N.c) };
 gsap.set(st.slice(1), hid); gsap.set(ui.slice(1), { xPercent: still ? 0 : 100, autoAlpha: 0 }); gsap.set(rd.slice(1), hid); gsap.set(pc.slice(1), { autoAlpha: 0, scale: 1.1 }); gsap.set('#ps', { scaleX: 0 }); gsap.set(nb, { scaleX: i => [62 / 180, 92 / 280, 20 / 62][i] });
 const L = tl('.t'), at = (a, c, t) => L.to({}, { duration: .01, onStart: a, onReverseComplete: c }, t), pic = (i, t) => L.to(pc[i], { autoAlpha: 1, scale: 1, duration: .45 }, t);
-const go = (a, t) => L.to(st[a], out, t).to(st[a + 1], inn, t + .4).to(rd[a], out, t).to(rd[a + 1], inn, t + .5).to(ui[a], { xPercent: still ? 0 : -100, autoAlpha: still ? 0 : 1, duration: .8, ease: io }, t).to(ui[a + 1], { xPercent: 0, autoAlpha: 1, duration: .8, ease: io }, t);
+const go = (a, t) => L.to(st[a], out, t).to(st[a + 1], inn, t + .4).to(rd[a], out, t).to(rd[a + 1], inn, t + .5).to(ui[a], { xPercent: still ? 0 : -100, autoAlpha: still ? 0 : 1, duration: 1.05, ease: 'sine.inOut' }, t).to(ui[a + 1], { xPercent: 0, autoAlpha: 1, duration: 1.05, ease: 'sine.inOut' }, t);
 const baja = (i, y, d, t) => L.to(ui[i].querySelector('.sc'), { y, duration: d, ease: 'power1.inOut' }, t), pulsa = (s, t) => L.to(s, { scale: .94, duration: .15, yoyo: true, repeat: 1 }, t);
 /* Inicio */
 baja(0, -110, 1.2, .5); L.to('#ps', { scaleX: .6, duration: .9 }, .8); baja(0, 0, .8, 2.3); const toca = (e, t) => { pulsa(e, t); L.to(e, { backgroundColor: '#0057ff', duration: .15, yoyo: true, repeat: 1, repeatDelay: .15 }, t) }, pest = (i, k) => ui[i].querySelectorAll('.tb span')[k]; toca(ui[0].querySelector('.ml'), 3);
@@ -78,7 +82,7 @@ const why = $('#why'); why.innerHTML = why.textContent.split(' ').map(w => `<spa
 x.to(S, { live: 1, pulse: 1, duration: .5 }, 0);
 /* Las letras se deshacen en pesajes */
 show(0, .1); const [h0, ...h1] = tx(0); x.to(h1, { ...out, stagger: .04 }, 1.5).to(h0, { autoAlpha: 0, duration: .22 }, 1.65).to(S, { dust: 1, duration: 1.7 }, 1.6).to(S, { noise: 1, duration: 1.1, ease: io }, 1.9);
-show(1, 2.5); x.to(S, { clean: 1, duration: 2 }, 3.5); hide(1, 5.9);
+show(1, 2.8); x.to(S, { clean: 1, duration: 2 }, 3.5); hide(1, 5.9);
 /* Cinco señales, un núcleo, tres explicaciones */
 x.to(S, { split: 1, duration: 1.2, ease: io }, 6); show(2, 6.4); x.to(E.names, { autoAlpha: 1, stagger: .1, duration: .3 }, 6.9).to(S, { core: 1, duration: .6 }, 7.1).to(S, { br: 1, duration: .7 }, 7.8)
  .to('.prob', inn, 8.2).to('.prob i', { scaleX: i => pv[i] / 100, duration: 1.1, ease: 'power1.out' }, 8.4).to(pr, { v: 1, duration: 1.1, ease: 'power1.out', onUpdate() { P.forEach((e, i) => e.querySelector('span').textContent = Math.round(pv[i] * pr.v) + ' %') } }, 8.4);
