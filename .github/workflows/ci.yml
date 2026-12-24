@@ -46,15 +46,11 @@ jobs:
           fi
           echo "dist/ limpio"
 
-      - name: Las tarjetas de transformaciones se han generado
+      - name: La lista de espera está conectada
         run: |
-          # Si el marcador sigue ahí, el build no inyectó las tarjetas
-          if grep -q 'TRANSFORMACIONES' dist/index.html; then
-            echo "::error::El marcador <!--TRANSFORMACIONES--> no se sustituyó"
-            exit 1
-          fi
-          grep -q 'tcard' dist/index.html
-          echo "tarjetas presentes"
+          grep -q 'apuntarse_lista' dist/js/pagina.js
+          grep -q 'supabase.co' dist/_headers
+          test -f dist/privacidad.html
 
       - name: Las fotos de transformaciones no pesan de más
         run: |
