@@ -1,5 +1,15 @@
 # Steelback — Landing
 
+> **Desde el 24-12-2026** la landing es la nueva versión animada y la lista de
+> espera se guarda en **Supabase** (proyecto `steelback-staging`, tabla
+> `public.lista_espera`), no en D1. La página llama a la función
+> `public.apuntarse_lista(nombre, correo, privacidad)` con la clave pública,
+> que solo permite apuntarse: nadie puede leer la lista desde fuera.
+> Los endpoints de `functions/` y la D1 siguen ahí únicamente para poder
+> consultar las altas de la landing anterior. Fotos, scripts y fuente están en
+> `publico/`; los textos, en `index.html`. Lo que sigue describe la puesta en
+> marcha en Cloudflare, que no ha cambiado.
+
 Landing de captación de Steelback, pensada para publicarse en
 **landing.steelbackfit.com**, con `steelbackfit.com` libre para la app.
 
