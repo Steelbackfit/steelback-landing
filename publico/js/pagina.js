@@ -49,7 +49,7 @@ const inn = { autoAlpha: 1, y: 0, duration: .65, ease: 'power2.out' }, out = { a
 
 /* Cabecera según el fondo */
 const top_ = $('.top'), zonas = [['.q', 'ink'], ['.t', 'ink'], ['.x', 'flat'], ['.f', 'flat white'], ['.e', 'flat white']].map(([s, c]) => [$(s), c]);
-const cab = () => { let c = ''; for (const [e, k] of zonas) { const r = e.getBoundingClientRect(); if (r.top <= 50 && r.bottom > 50 && !(e.matches('.f') && r.top < 50 - innerHeight)) c = k } const n = 'top ' + c; if (top_.className !== n) top_.className = n };
+const cab = () => { let c = ''; const plato = $('.pl').getBoundingClientRect(); for (const [e, k] of zonas) { const r = e.getBoundingClientRect(); if (r.top <= 50 && r.bottom > 50 && !(e.matches('.f') && plato.top <= 50)) c = k } const n = 'top ' + c; if (top_.className !== n) top_.className = n };
 addEventListener('scroll', cab, { passive: true }); addEventListener('resize', cab); cab();
 
 /* 0. Portada y qué es */
@@ -108,6 +108,20 @@ hide(3, 14.6); x.to('.dec>*', { ...out, stagger: .04 }, 14.6).to(S, { gone: 1, d
 /* Un año de revisiones */
 show(4, 15.1); x.to(S, { ring: 1, duration: .5 }, 15.1).to('#yr', { autoAlpha: 1, duration: .4 }, 15.2).to(S, { yr: 1, duration: 2.6 }, 15.3).to(Y, { v: 52, duration: 2.6, onUpdate() { $('#yn').textContent = Math.round(Y.v) } }, 15.3).to({}, { duration: .9 });
 let on = true; new IntersectionObserver(e => on = e[0].isIntersecting).observe($('#xs')); gsap.ticker.add(t => { if (on) E.draw(t) });
+
+/* 3. Los platos. El HTML ya es el estado final: sin movimiento se ven quietos y completos */
+if (!still) {
+  const plato = (sel, mueve) => { const f = peli(sel, 'top 90%', 'bottom bottom'), e = $(sel), c = { v: 0 }, dd = [...e.querySelectorAll('dd')].map(d => [d, parseInt(d.textContent), d.textContent.replace(/^\d+/, '')]);
+    mueve(f, s => sel + ' ' + s); gsap.set(e.querySelectorAll('.day,h3,.num'), { autoAlpha: 0, y: 40 });
+    f.to(sel + ' .day,' + sel + ' h3', { autoAlpha: 1, y: 0, duration: .9, stagger: .15, ease: 'power2.out' }, 1.5).to(sel + ' .num', { autoAlpha: 1, y: 0, duration: .8, ease: 'power2.out' }, 1.9)
+     .to(c, { v: 1, duration: 1.5, ease: 'power1.out', onUpdate() { for (const [d, n, u] of dd) { const t = Math.round(n * c.v) + u; if (d.textContent !== t) d.textContent = t } } }, 1.9).to({}, { duration: .01 }, 4.4) };
+  /* El bol gira y se aleja: se empieza dentro de la comida y se acaba viendo el plato entero */
+  plato('.pl.s', (f, q) => f.fromTo(q('img'), { rotation: -115, scale: 1.7, xPercent: -26 }, { rotation: 0, scale: 1, xPercent: 0, duration: 4, ease: 'sine.inOut' }, 0));
+  /* La hamburguesa llega desmontada y se cierra; el pan de arriba es lo último en caer */
+  plato('.pl.h', (f, q) => f.fromTo(q('.ba'), { yPercent: 38, rotation: -5 }, { yPercent: 0, rotation: 0, duration: 2.6, ease: 'sine.inOut' }, .8).fromTo(q('.re'), { yPercent: -4, rotation: 4 }, { yPercent: 0, rotation: 0, duration: 2.6, ease: 'sine.inOut' }, .8).fromTo(q('.ta'), { yPercent: -48, rotation: -9 }, { yPercent: 0, rotation: 0, duration: 3.3, ease: 'sine.inOut' }, .8));
+  /* La porción sube y los hilos de queso se estiran con ella: comparten recorrido y curva, así nunca se despegan */
+  plato('.pl.z', (f, q) => { const D = 250, t = { duration: 3, ease: 'sine.inOut' }; f.fromTo(q('.zp'), { yPercent: D / 5.6 }, { yPercent: 0, ...t }, 1.1).fromTo(q('.zi'), { scaleY: 1 - D / 413 }, { scaleY: 1, ...t }, 1.1).fromTo(q('.zd'), { scaleY: 1 - D / 380 }, { scaleY: 1, ...t }, 1.1) });
+}
 
 /* Con la tipografía ya cargada se recorre la película una vez, fuera de la vista, y se mide cuánto se mueve cada pantalla en cada tramo */
 const medir = () => { const n = Math.ceil(L.duration() / PASO), en = L.time(), sc = ui.map(u => u.querySelector('.sc')), foto = () => [...ui.map(u => still ? 0 : gsap.getProperty(u, 'xPercent') * 3.93), ...sc.map(e => +gsap.getProperty(e, 'y'))], pos = []; for (let i = 0; i <= n; i++) { L.time(Math.min(L.duration(), i * PASO)); pos.push(foto()) } L.time(0); L.time(en);

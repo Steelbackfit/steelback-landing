@@ -259,27 +259,39 @@ h1,h2{font-weight:600;letter-spacing:-.035em;line-height:1}
 
 <style>
 .f{background:#000}.f .stick{position:static;height:auto;overflow:visible}
-.pl,.fh{position:sticky;top:0;height:100vh;height:100lvh}.pl{overflow:hidden;isolation:isolate}.fh,.pl{margin-bottom:38vh}.pl.z{margin-bottom:0}.f .stick::after{content:"";display:block;height:38vh}
-.pl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pl::after{content:"";position:absolute;inset:0;background:linear-gradient(#000a,#0000 30%,#0000 45%,#000c 92%)}
-.pl.s img{object-position:62% 50%}.pl.h img{object-position:58% 50%}.pl.z img{object-position:50% 20%}
-.pl>.wrap{position:absolute;inset:auto 0 0;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 48px;padding-bottom:calc(clamp(24px,5vh,56px) + 100lvh - 100svh)}
-.pl h3{font-size:clamp(34px,5vw,80px);font-weight:600;letter-spacing:-.03em;line-height:1;max-width:12ch}
-.pl .day{font-size:clamp(17px,1.4vw,21px);margin-bottom:12px}
-.num{display:flex;gap:clamp(18px,2.6vw,42px);margin:0}
+.fh{position:sticky;top:0;height:100vh;height:100lvh;margin-bottom:38vh}
+/* Cada plato tiene su tramo de desplazamiento y una pantalla fija dentro donde se mueve */
+.pl{position:relative;height:210vh;height:210lvh;background:#000}.pl.h{height:230vh;height:230lvh}
+.ev{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate}
+.obj{position:absolute;top:50%}.obj img{position:absolute;display:block;max-width:none;will-change:transform}
+.pl.s .obj{width:min(50vw,88svh);aspect-ratio:1;left:71%;transform:translate(-50%,-50%)}.pl.s img{inset:0;width:100%;height:100%}
+.pl.h .obj{width:min(54vw,104svh);aspect-ratio:1210/780;left:31%;transform:translate(-50%,-46%)}.pl.h img{left:0;top:0;width:100%;height:100%}.pl.h .ta{top:1%}
+.pl.z .obj{width:min(67vw,112svh);aspect-ratio:1086/869;right:0;top:auto;bottom:0}
+.z .zb{left:0;bottom:0;width:100%;height:50.52%}.z .zp{left:0;top:0;width:100%;height:64.44%}
+.z .zi{left:18.42%;top:20.71%;width:11.05%;height:48.33%;transform-origin:50% 100%}.z .zd{left:48.8%;top:46.03%;width:15.65%;height:46.03%;transform-origin:50% 100%}
+.ev>.wrap{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(26px,5vh,52px)}
+.pl.h .ev>.wrap>*{margin-left:61.5%}
+.pl h3{font-size:clamp(44px,min(6.8vw,13vh),120px);font-weight:600;letter-spacing:-.035em;line-height:.98;max-width:8ch}.pl.h h3{letter-spacing:-.045em;font-size:clamp(40px,min(5.3vw,11vh),94px)}
+.pl .day{font-size:clamp(17px,1.4vw,21px);margin-bottom:16px}
+.num{display:flex;gap:clamp(18px,2.1vw,36px);margin:0}
 .num div{line-height:1.15}
-.num dd{margin:0;font-size:clamp(24px,2.7vw,42px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.num dd{margin:0;font-size:clamp(24px,2.3vw,36px);font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .num dt{font-size:15px;color:#d5deef}
 .fh{display:grid;place-content:center;text-align:center;background:var(--blue)}.fh .lead{color:#e3ecff}
 .fh h2{font-size:clamp(46px,min(9vw,17vh),150px);max-width:9ch;margin-inline:auto}
 .fh p{margin:26px auto 0;max-width:34ch}
-@media (max-width:820px) and (orientation:portrait),(max-width:540px){.pl.s img{object-position:50% 50%}.pl.h img{object-position:68% 50%}.pl.z img{object-position:38% 50%}}
+@media (max-width:820px) and (orientation:portrait),(max-width:540px){
+.ev>.wrap{justify-content:flex-end;gap:20px;padding-bottom:clamp(24px,5vh,56px)}.pl.h .ev>.wrap>*{margin-left:0}.pl h3,.pl.h h3{font-size:clamp(40px,12vw,88px);max-width:9ch}.pl .day{margin-bottom:10px;font-size:clamp(17px,2.8vw,24px)}.num dd{font-size:clamp(24px,4.6vw,40px)}
+.pl.s .obj{width:min(98vw,58svh);left:50%;top:37%}.pl.h .obj{width:min(104vw,74svh);left:50%;top:40%}
+.pl.z .obj{width:min(138vw,76svh);right:auto;left:50%;bottom:auto;top:11svh;transform:translateX(-42%)}.pl.z .obj::after{content:"";position:absolute;inset:60% 0 -1px;background:linear-gradient(#0000,#000)}}
+@media (min-width:1600px){.pl.h .obj{left:29%}.pl.h .ev>.wrap>*{margin-left:64%}}
+@media (prefers-reduced-motion:reduce){.pl,.pl.h{height:100vh;height:100svh}}
 </style>
 <section class="scene f"><div class="stick">
 <div class="fh"><div class="wrap"><h2>Comer bien no es comer triste</h2><p class="lead">El mejor plan es el que sigues cumpliendo tres meses después. Por eso el tuyo sale de lo que te gusta.</p></div></div>
-<div class="pl s"><img src="img/salmon.webp" alt="Bol de salmón con arroz, aguacate y legumbres" loading="lazy"><div class="wrap"><div><p class="day">Martes, después de entrenar</p><h3>Bol de salmón</h3></div><dl class="num"><div><dd>635</dd><dt>kcal</dt></div><div><dd>38 g</dd><dt>proteína</dt></div><div><dd>62 g</dd><dt>hidratos</dt></div><div><dd>26 g</dd><dt>grasa</dt></div></dl></div></div>
-<div class="pl h"><img src="img/hamburguesa.webp" alt="Hamburguesa con queso, lechuga y tomate" loading="lazy"><div class="wrap"><div><p class="day">Viernes, en casa</p><h3>Hamburguesa</h3></div><dl class="num"><div><dd>612</dd><dt>kcal</dt></div><div><dd>50 g</dd><dt>proteína</dt></div><div><dd>49 g</dd><dt>hidratos</dt></div><div><dd>24 g</dd><dt>grasa</dt></div></dl></div></div>
-<div class="pl z"><img src="img/pizza.webp" alt="Porción de pizza con hilos de queso" loading="lazy"><div class="wrap"><div><p class="day">Sábado, con amigos</p><h3>Pizza. Sí, está en el plan.</h3></div><dl class="num"><div><dd>723</dd><dt>kcal</dt></div><div><dd>36 g</dd><dt>proteína</dt></div><div><dd>84 g</dd><dt>hidratos</dt></div><div><dd>27 g</dd><dt>grasa</dt></div></dl></div></div>
+<div class="pl s"><div class="ev"><div class="obj"><img src="img/bol.webp" width="1024" height="1024" alt="Bol de salmón con arroz, aguacate, mango, pepino y algas" loading="lazy"></div><div class="wrap"><div><p class="day">Martes, después de entrenar</p><h3>Bol de salmón</h3></div><dl class="num"><div><dd>635</dd><dt>kcal</dt></div><div><dd>38 g</dd><dt>proteína</dt></div><div><dd>62 g</dd><dt>hidratos</dt></div><div><dd>26 g</dd><dt>grasa</dt></div></dl></div></div></div>
+<div class="pl h"><div class="ev"><div class="obj"><img class="ba" src="img/hamburguesa-pan-abajo.webp" width="1210" height="780" alt="" loading="lazy"><img class="re" src="img/hamburguesa-relleno.webp" width="1210" height="780" alt="Hamburguesa con queso, lechuga y tomate" loading="lazy"><img class="ta" src="img/hamburguesa-pan-arriba.webp" width="1210" height="780" alt="" loading="lazy"></div><div class="wrap"><div><p class="day">Viernes, en casa</p><h3>Hamburguesa</h3></div><dl class="num"><div><dd>612</dd><dt>kcal</dt></div><div><dd>50 g</dd><dt>proteína</dt></div><div><dd>49 g</dd><dt>hidratos</dt></div><div><dd>24 g</dd><dt>grasa</dt></div></dl></div></div></div>
+<div class="pl z"><div class="ev"><div class="obj"><img class="zb" src="img/pizza-base.webp" width="1086" height="439" alt="" loading="lazy"><img class="zi" src="img/pizza-hilo-izq.webp" width="120" height="420" alt="" loading="lazy"><img class="zd" src="img/pizza-hilo-der.webp" width="170" height="400" alt="" loading="lazy"><img class="zp" src="img/pizza-porcion.webp" width="1086" height="560" alt="Porción de pizza con hilos de queso" loading="lazy"></div><div class="wrap"><div><p class="day">Sábado, con amigos</p><h3>Pizza. Sí, está en el plan.</h3></div><dl class="num"><div><dd>723</dd><dt>kcal</dt></div><div><dd>36 g</dd><dt>proteína</dt></div><div><dd>84 g</dd><dt>hidratos</dt></div><div><dd>27 g</dd><dt>grasa</dt></div></dl></div></div></div>
 </div></section>
 
 <style>
@@ -301,7 +313,7 @@ input::placeholder{color:#5a6785}#web{position:absolute;left:-9999px;width:1px;h
 footer{margin-top:56px;border-top:1px solid #ffffff40;padding:26px 0;font-size:15px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
 @media (max-width:820px) and (orientation:portrait),(max-width:540px){.join{grid-template-columns:minmax(0,1fr);margin-top:28px}.campos{grid-template-columns:minmax(0,1fr)}.join .lead{order:-1}}
-.nojs .scene{height:auto}.nojs .stick,.nojs .lay,.nojs .pl,.nojs .fh,.nojs .step{position:relative;height:auto;min-height:60vh}.nojs .foto{height:100vh}.nojs .names,.nojs .year,.nojs .side{display:none}.nojs .prob,.nojs .dec{position:static;transform:none;margin:30px auto}
+.nojs .ev{position:relative}.nojs .scene{height:auto}.nojs .stick,.nojs .lay,.nojs .pl,.nojs .fh,.nojs .step{position:relative;height:auto;min-height:60vh}.nojs .foto{height:100vh}.nojs .names,.nojs .year,.nojs .side{display:none}.nojs .prob,.nojs .dec{position:static;transform:none;margin:30px auto}
 @media(max-width:350px){.top .btn{padding:0 15px;font-size:15px}}
 /* móvil en horizontal */
 @media (min-width:541px) and (orientation:landscape) and (max-height:520px){.lay>.wrap{padding-top:52px}.top .logo span{display:none}.top .btn{min-height:42px}
@@ -313,6 +325,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-betw
 .prob{top:56%}.prob>p{margin-bottom:8px;font-size:14px}.prob div{margin-bottom:11px}.prob b,.prob div:first-of-type b{font-size:14.500px;line-height:1.25}.prob u{margin-top:4px;height:5px}
 .dec{top:57%}.kcal b{font-size:54px}.kcal span{font-size:15px}.mov{margin-top:9px}.mov li{padding:5px 0;font-size:15px}.why{margin-top:10px;padding:10px 13px;font-size:13.500px;line-height:1.35}
 .year b{font-size:56px}.year span{font-size:14px;margin-top:4px}.year small{display:none}
+.pl h3,.pl.h h3{font-size:clamp(32px,11vh,50px)}.pl .day{margin-bottom:8px}.ev>.wrap{gap:16px}.num{gap:14px}.num dd{font-size:20px}.num dt{font-size:13px}
 .fh h2,.e h2{font-size:clamp(34px,13vh,54px)}.e h2{max-width:none}.e{padding-top:76px}.join{margin-top:18px}.join .lead{font-size:16px}footer{margin-top:28px}}
 </style>
 <section class="e" id="fin"><svg viewBox="0 0 225 402" aria-hidden="true"><use href="#mark"/></svg><div class="wrap" id="lista" style="scroll-margin-top:110px"><h2>Llevas años entrenando. Que se note.</h2>
